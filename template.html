@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#05060b">
+<title>حَجْران والأرقام — مسك للألعاب التعليمية</title>
+<link rel="icon" href="__LOGO__">
+<style>
+__FONTS__
+:root{--blue:#1ea7ee;--yellow:#ffd93b;--green:#6ccb2c;--gold:#e0a63a;--brown:#5a3a1e;--vh:1vh}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#05060b;font-family:'Baloo','Tajawal','Segoe UI',Tahoma,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;color:#fff;overscroll-behavior:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;inset:0;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.hide{display:none!important}
+button{font-family:inherit;pointer-events:auto;cursor:pointer;border:0}
+.big{background:linear-gradient(#ffe86a,#ffc400);border-bottom:6px solid #c58f00;color:#4a3000;border-radius:24px;padding:10px 30px;font-size:clamp(20px,3.6vw,32px);font-weight:800;box-shadow:0 6px 18px #0008}
+.big:active{transform:translateY(3px);border-bottom-width:3px}
+.big.green{background:linear-gradient(#a6ee62,#5cc01c);border-bottom-color:#3b8a0c;color:#12330a}
+.big.blue{background:linear-gradient(#5cc8ff,#1a95e0);border-bottom-color:#0e6aa8;color:#032a44}
+.big.red{background:linear-gradient(#ff8a7a,#e0402f);border-bottom-color:#9a2417;color:#3b0803}
+.big.purple{background:linear-gradient(#c9a2ff,#8a55e8);border-bottom-color:#5a2fb0;color:#1f0a44}
+.round{width:clamp(54px,9vw,78px);height:clamp(54px,9vw,78px);border-radius:50%;font-size:clamp(22px,4vw,34px);padding:0}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:auto;background:radial-gradient(circle at 50% 40%,#0006,#000c)}
+#loading{background:#05060b;z-index:50}
+.logo{width:min(46vh,70vw);filter:drop-shadow(0 10px 24px #000a)}
+#menu .logo{width:min(40vh,60vw)}
+.sub{font-size:clamp(16px,2.6vw,24px);opacity:.85;text-shadow:0 2px 8px #000}
+.bar{width:min(300px,60vw);height:12px;border-radius:8px;background:#fff2;overflow:hidden}.bar i{display:block;height:100%;width:30%;background:var(--green);animation:ld 1.2s infinite ease-in-out}
+@keyframes ld{0%{margin-inline-start:-30%}100%{margin-inline-start:100%}}
+#settings{overflow:auto;justify-content:flex-start;padding:20px 12px 40px;z-index:30;background:#070a12f2}
+.panel{width:min(640px,94vw);background:#12202e;border:3px solid #2b4a66;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.panel h2{margin:0;font-size:26px;color:var(--yellow)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:clamp(17px,2.6vw,22px);font-weight:700}
+.seg{display:flex;gap:6px}.seg button{background:#243b52;color:#cde;border-radius:14px;padding:8px 18px;font-size:inherit;font-weight:800;border:2px solid #365a7a}
+.seg button.on{background:var(--blue);color:#fff;border-color:#fff}
+input[type=text],input[type=number]{background:#0b141d;border:2px solid #365a7a;border-radius:12px;color:#fff;font:inherit;font-size:20px;padding:8px 12px;width:110px;text-align:center;direction:ltr;pointer-events:auto;user-select:text;-webkit-user-select:text}
+input#inList{width:100%}
+input[type=range]{width:200px;pointer-events:auto}
+.tgl{width:60px;height:32px;border-radius:20px;background:#3a4b5a;position:relative}.tgl::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}.tgl.on{background:var(--green)}.tgl.on::after{inset-inline-start:31px}
+.note{font-size:15px;opacity:.7;font-weight:500}
+#doorui,#dialog,#sub,#skip,#mine,#work,#hud{position:absolute}#hud{inset:0}#hud>*{position:absolute}#arrows{inset:0;pointer-events:none}
+.fsBtn{position:absolute;top:10px;width:48px;height:48px;border-radius:14px;background:#0009;color:#fff;font-size:24px;padding:0;z-index:5}
+#menu .fsBtn,#hud .fsBtn{inset-inline-end:10px}
+#hud .fsBtn{top:10px;inset-inline-end:70px}
+.fsBtn.nofs{display:none}
+#pauseBtn{top:10px;inset-inline-start:10px;background:#0009;color:#fff;border-radius:14px;width:48px;height:48px;font-size:22px}
+#prog{top:12px;left:50%;transform:translateX(-50%);background:#0009;border:2px solid var(--gold);border-radius:18px;padding:4px 18px;font-size:20px;font-weight:800;color:#ffe08a}
+#hint{top:62px;left:50%;transform:translateX(-50%);background:#000a;border-radius:16px;padding:6px 16px;font-size:clamp(15px,2.4vw,20px);font-weight:700;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}
+#joy{left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));width:clamp(110px,22vmin,170px);height:clamp(110px,22vmin,170px);border-radius:50%;background:radial-gradient(#fff3,#fff1);border:3px solid #fff7;pointer-events:auto;touch-action:none}
+#joy i{position:absolute;width:46%;height:46%;border-radius:50%;left:27%;top:27%;background:radial-gradient(#fff,#bde);box-shadow:0 4px 12px #0008}
+#inv{bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;direction:ltr}
+.slot{position:relative;width:clamp(40px,8vmin,64px);height:clamp(40px,8vmin,64px);background:linear-gradient(#a9772f,#7a5120);border:4px solid #f0c15a;border-bottom-color:#8a6420;border-right-color:#8a6420;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:clamp(22px,5vmin,40px);font-weight:800;color:#fff7dc;text-shadow:0 2px 0 #0006;box-shadow:inset 0 0 10px #0006,0 4px 8px #0007}
+.slot.num{width:clamp(64px,14vmin,110px);height:clamp(64px,14vmin,110px);font-size:clamp(38px,9vmin,70px);background:linear-gradient(#e8b84a,#b07c22)}
+.slot b{position:absolute;right:2px;bottom:-2px;font-size:14px;color:#fff;background:#000a;border-radius:8px;padding:0 5px}
+#talk{transform:translate(-50%,-100%);font-size:clamp(16px,2.8vw,22px);padding:8px 18px;border-radius:18px;pointer-events:auto}
+#arrows button{position:absolute;display:flex;align-items:center;gap:8px;font-size:clamp(16px,3vw,26px);padding:10px 20px;pointer-events:auto}
+#aMine{right:12px;top:42%}#aWork{left:12px;top:42%}#aGiant{left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom))}
+#back{top:10px;inset-inline-end:130px;font-size:20px;padding:8px 18px}
+#doorui{left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;padding:0 14px;direction:ltr}
+#doorui .mid{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+#doorui .side{display:flex;flex-direction:column;gap:8px;align-items:center}
+#dialog{left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(760px,96vw);background:#101c28ee;border:3px solid var(--gold);border-radius:24px;padding:12px 16px;display:flex;gap:14px;align-items:center;pointer-events:auto}
+#dialog canvas{width:clamp(56px,13vmin,100px);height:clamp(56px,13vmin,100px);border-radius:50%;border:4px solid var(--gold);background:#2a4a66;flex:none}
+#dialog .tx{flex:1;display:flex;flex-direction:column;gap:8px}
+#dName{color:var(--yellow);font-size:clamp(16px,2.6vw,22px);font-weight:800}
+#dText{font-size:clamp(18px,3vw,28px);font-weight:700;line-height:1.5;min-height:1.5em}
+#dOpts{display:flex;gap:10px;flex-wrap:wrap}
+#dOpts button{font-size:clamp(17px,2.8vw,24px);padding:8px 22px}
+#sub{left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(820px,94vw);text-align:center;font-size:clamp(20px,3.6vw,34px);font-weight:800;text-shadow:0 2px 6px #000,0 0 14px #000;background:#0008;border-radius:18px;padding:10px 16px;min-height:1.4em}
+#skip{top:10px;inset-inline-end:10px;background:#0009;color:#fff;border-radius:16px;padding:8px 18px;font-size:18px;z-index:6}
+#mine,#work{inset:0;background:#000b;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+#mine .panel{max-height:92%}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;overflow:auto;max-height:50vh;padding:4px}
+#grid button{position:relative;background:#2b3f55;color:#fff;border:3px solid #4a7094;border-radius:14px;font-size:30px;font-weight:800;padding:8px 0}
+#grid button.bad{background:#d23a2a;border-color:#ff9a8a}#grid button.bad small{display:block;font-size:14px}
+#work{align-items:flex-start;background:#0000;pointer-events:none}
+#work .wp{pointer-events:none;width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:12px}
+.wbtn{position:absolute;bottom:14px;pointer-events:auto}.wbtn.wr{right:14px}.wbtn.wl{left:14px}
+.tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:auto;background:#0008;border-radius:20px;padding:10px}
+.tile{width:clamp(44px,8vmin,66px);height:clamp(48px,9vmin,74px);background:linear-gradient(#c48a3a,#8a5a1c);border:3px solid #f0c15a;border-radius:10px;color:#fff7dc;font-size:clamp(26px,5.5vmin,44px);font-weight:800;text-shadow:0 2px 0 #0007;pointer-events:auto}
+.tile.used{opacity:.25;pointer-events:none}.tile.shake,.wslot.shake{animation:sh .35s;background:#d23a2a}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.wslots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#0008;border-radius:20px;padding:10px;margin-bottom:84px}
+.wslot{width:clamp(44px,8vmin,66px);height:clamp(48px,9vmin,74px);border:3px dashed #f0c15a99;border-radius:10px;color:#fff7dc;font-size:clamp(26px,5.5vmin,44px);font-weight:800;display:flex;align-items:center;justify-content:center;background:#0005}
+.wslot.f{border-style:solid;background:linear-gradient(#c48a3a,#8a5a1c)}.wslot.cur{border-color:#fff;box-shadow:0 0 14px #fff8}
+.gap{width:18px}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:40}
+#win{z-index:35;text-align:center}
+.pill{font-size:clamp(28px,5vw,48px);font-weight:800;color:var(--yellow);text-shadow:0 3px 10px #000}
+/* ===== أزياء القوة ===== */
+#costumes{position:absolute;inset:0;pointer-events:none;z-index:8}
+#costumes .cp{position:absolute;pointer-events:auto;background:#0d1822ee;border:3px solid #2b4a66;border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0}
+#costumes h2{margin:0;font-size:clamp(20px,3.2vw,26px);color:var(--yellow)}
+#costumes .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#costumes .seg button{padding:6px 16px;font-size:clamp(16px,2.6vw,22px)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;overflow:auto;flex:1;padding:4px;min-height:0;touch-action:pan-y}
+.card{position:relative;background:#1d3042;border:3px solid #35566f;border-radius:16px;padding:8px 4px 6px;text-align:center;cursor:pointer;pointer-events:auto}
+.card.sel{border-color:var(--c);box-shadow:0 0 14px var(--c)}.card.off{opacity:.55}
+.card .ic{font-size:clamp(24px,5vh,32px);line-height:1.2}.card .nm{font-size:clamp(12px,2.2vh,15px);font-weight:800}
+.chk{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:8px;background:#0007;border:2px solid #fff8;color:#fff;font-size:17px;line-height:18px;padding:0;font-weight:800}
+.chk.on{background:#2f9d1c;border-color:#bfffa0}
+#costumes .note{font-size:clamp(11px,2.3vh,14px)}
+#cInfo{font-size:clamp(12px,2.2vh,15px);opacity:.8;font-weight:600}
+#costumes .foot{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#costumes .foot .big{font-size:clamp(17px,3vh,24px);padding:6px 24px}
+@media (orientation:landscape){#costumes .cp{top:8px;bottom:8px;right:max(8px,env(safe-area-inset-right));width:min(50vw,480px)}}
+@media (orientation:portrait){#costumes .cp{left:8px;right:8px;bottom:8px;height:54%}#costumes .foot .note{display:none}#cInfo{font-size:12px}.cgrid{grid-template-columns:repeat(3,1fr)}}
+#pBanner{position:absolute;top:16%;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;white-space:nowrap;font-size:clamp(26px,7vh,56px);font-weight:800;color:#fff;text-shadow:0 0 18px var(--c),0 3px 8px #000;background:#000b;border:3px solid var(--c);border-radius:28px;padding:4px 28px;box-shadow:0 0 30px var(--c);z-index:7}
+#pBanner.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:translateX(-50%) scale(.2);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+/* ===== أفقي / شاشات قصيرة ===== */
+body.short .screen{gap:8px}
+body.short #menu .logo{width:min(26vh,34vw)}
+body.short #menu .sub{font-size:clamp(16px,5vh,28px)}
+body.short .big{padding:5px 22px;font-size:clamp(16px,5.4vh,26px);border-bottom-width:4px;border-radius:18px}
+body.short #btnPlay{font-size:clamp(20px,7.5vh,34px)!important;padding:6px 44px!important}
+body.short .round{width:clamp(44px,13vh,60px);height:clamp(44px,13vh,60px)}
+body.short #dialog{padding:6px 12px;gap:10px;border-radius:18px;width:min(900px,92vw);bottom:max(6px,env(safe-area-inset-bottom))}
+body.short #dialog canvas{width:clamp(44px,15vh,64px);height:clamp(44px,15vh,64px);border-width:3px}
+body.short #dText{font-size:clamp(15px,5vh,22px);line-height:1.35}
+body.short #dName{font-size:clamp(13px,4vh,18px)}body.short #dOpts{gap:8px}body.short #dOpts button{font-size:clamp(15px,5vh,20px);padding:4px 18px}
+body.short #sub{font-size:clamp(15px,5.4vh,24px);padding:5px 12px;bottom:max(8px,env(safe-area-inset-bottom));border-radius:14px}
+body.short #hint{top:8px;font-size:clamp(13px,4.4vh,17px);padding:4px 12px}
+body.short #prog{top:8px;font-size:clamp(14px,4.6vh,18px);padding:2px 14px}
+body.short #pauseBtn,body.short .fsBtn{width:40px;height:40px;font-size:18px;border-radius:12px}
+body.short #hud .fsBtn{inset-inline-end:58px}body.short #back{inset-inline-end:110px;font-size:16px;padding:4px 12px}
+body.short #aMine,body.short #aWork{top:34%}
+body.short #aGiant{bottom:max(8px,env(safe-area-inset-bottom))}
+body.short #arrows button{padding:6px 14px;font-size:clamp(14px,5vh,20px)}
+body.short #joy{width:clamp(96px,32vh,130px);height:clamp(96px,32vh,130px);bottom:max(10px,env(safe-area-inset-bottom))}
+body.short #inv{bottom:6px}body.short .slot{width:clamp(34px,10vh,46px);height:clamp(34px,10vh,46px);border-width:3px;font-size:clamp(18px,6vh,28px)}
+body.short .slot.num{width:clamp(52px,16vh,72px);height:clamp(52px,16vh,72px);font-size:clamp(28px,10vh,46px)}
+body.short #doorui{bottom:max(6px,env(safe-area-inset-bottom));padding:0 10px}
+body.short #doorui .mid{gap:8px;margin-bottom:2px}
+body.short .panel{padding:10px 14px;gap:8px;max-height:96%}body.short .panel h2{font-size:20px}
+body.short #grid{max-height:44vh}
+body.short #settings{padding:10px 10px 20px}
+body.short .tiles,body.short .wslots{padding:6px;gap:5px}body.short .wslots{margin-bottom:54px}
+body.short .tile,body.short .wslot{width:clamp(34px,11vh,48px);height:clamp(38px,12vh,54px);font-size:clamp(20px,7vh,32px)}
+body.short .wbtn{bottom:8px}
+body.short #talk{font-size:clamp(14px,4.6vh,18px);padding:4px 14px}
+body.short #pBanner{top:10%}
+body.short .pill{font-size:clamp(22px,8vh,38px)}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui">
+ <div id="hud" class="hide">
+  <button id="pauseBtn">⏸</button><button class="fsBtn" title="ملء الشاشة">⛶</button><div id="prog"></div><div id="hint" class="hide"></div>
+  <div id="joy"><i></i></div>
+  <div id="inv"></div>
+  <button id="talk" class="big green hide"></button>
+  <div id="arrows" class="hide"><button id="aMine" class="big blue">المنجم ⛏️ ▶</button><button id="aWork" class="big blue">◀ ورشة الهندسة 🛠️</button><button id="aGiant" class="big">▼ إلى العملاق حجران</button></div>
+  <button id="back" class="big blue hide">↩ العودة للمفترق</button>
+ </div>
+ <div id="doorui" class="hide">
+  <div class="side"><button id="dUp" class="big round blue">▲</button><button id="dLeft" class="big round">◀</button></div>
+  <div class="mid"><button id="dListen" class="big blue">🔊 سماع</button><button id="dOk" class="big green">✔ هذا هو</button></div>
+  <div class="side"><button id="dDown" class="big round blue">▼</button><button id="dRight" class="big round">▶</button></div>
+ </div>
+ <div id="sub" class="hide"></div>
+ <div id="pBanner" class="hide"></div>
+ <div id="dialog" class="hide"><canvas id="dAv" width="128" height="128"></canvas><div class="tx"><div id="dName"></div><div id="dText"></div><div id="dOpts"></div></div></div>
+ <div id="mine" class="hide"><div class="panel"><h2 id="mTitle"></h2><div class="row"><button id="mListen" class="big blue">🔊 اسمع الرقم</button><button id="mClose" class="big red">إغلاق</button></div><div id="grid"></div></div></div>
+ <div id="work" class="hide"><div class="wp"><div class="tiles" id="tiles"></div><div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div class="wslots" id="wslots"></div></div></div></div>
+ <button id="skip" class="hide">تخطي ⏭</button>
+ <div id="loading" class="screen"><img class="logo" data-logo><div class="bar"><i></i></div><div class="sub">جارٍ تجهيز الكهف…</div></div>
+ <div id="menu" class="screen hide"><button class="fsBtn" title="ملء الشاشة">⛶</button><img class="logo" data-logo><div class="sub" style="font-size:clamp(22px,4vw,36px);color:#ffe08a;font-weight:800">حَجْران والأرقام</div><button id="btnPlay" class="big green" style="font-size:clamp(26px,5vw,42px);padding:12px 60px">▶ اللعب</button><button id="btnCost" class="big purple">✨ أزياء القوة</button><button id="btnSet" class="big blue">⚙ غرفة التحكم</button></div>
+ <div id="costumes" class="hide"><div class="cp">
+  <div class="top"><h2>✨ أزياء القوة</h2><div class="seg" id="gSeg"><button id="gBoy">👦 ولد</button><button id="gGirl">👧 بنت</button></div></div>
+  <div class="cgrid" id="cGrid"></div>
+  <div id="cInfo"></div>
+  <div class="foot"><span class="note">المس زياً لتشاهده على الشخصية، وعلامة ✓ لتفعيله أو إلغائه. اسحب على الشاشة لتدويرها.</span><button id="cBack" class="big green">حفظ ورجوع</button></div>
+ </div></div>
+ <div id="settings" class="screen hide"><div class="panel">
+  <h2>⚙ غرفة التحكم</h2>
+  <div class="row">لغة الأرقام<div class="seg" id="sLang"><button data-v="ar">عربي ١٢٣</button><button data-v="en">English 123</button></div></div>
+  <div class="row">إلغاء المقطع السينمائي (البدء فوراً)<div class="tgl" id="sSkip"></div></div>
+  <div class="row">ملء الشاشة تلقائياً عند اللعب<div class="tgl" id="sFS"></div></div>
+  <div class="row">مستوى الصوت<input type="range" id="sVol" min="0" max="1" step="0.05"></div>
+  <div class="row">الأرقام التي سيحلها الطفل<div class="seg" id="sMode"><button data-v="range">نطاق</button><button data-v="list">أرقام محددة</button></div></div>
+  <div class="row" id="rowRange">من <input type="number" id="inFrom" min="0" max="999"> إلى <input type="number" id="inTo" min="0" max="999"></div>
+  <div class="row hide" id="rowList"><input type="text" id="inList" placeholder="مثال: 1 2 99"></div>
+  <div class="note" id="sInfo"></div>
+  <div class="row"><button id="sTest" class="big blue" style="font-size:20px">🔊 تجربة نطق الأرقام</button><button id="sBack" class="big green">حفظ ورجوع</button></div>
+  <div class="note">نطق الأرقام يعتمد على قارئ الصوت في الجهاز. إن لم يوجد صوت عربي في جهازك ثبّته من إعدادات اللغة والصوت. على آيفون لا يدعم المتصفح ملء الشاشة؛ أضف اللعبة إلى الشاشة الرئيسية لتعمل بملء الشاشة.</div>
+ </div></div>
+ <div id="pause" class="screen hide" style="z-index:30"><div class="pill">⏸ متوقف</div><button id="pResume" class="big green">متابعة</button><button id="pMenu" class="big red">القائمة الرئيسية</button></div>
+ <div id="win" class="screen hide"><div class="pill">🎉 فُتح الباب الكبير! شكراً لك أيها البطل 🎉</div><button id="wMenu" class="big green">القائمة الرئيسية</button></div>
+ <div id="fade"></div>
+</div>
+<script>window.__LOGO="__LOGO__";document.querySelectorAll('[data-logo]').forEach(i=>i.src=window.__LOGO);
+if(__LOGO_FALLBACK__){var p=new Image();p.onload=function(){window.__LOGO=p.src;document.querySelectorAll('[data-logo]').forEach(function(i){i.src=p.src});};p.src='logo.png';}</script>
+<script>__SCRIPT__</script>
+</body></html>
